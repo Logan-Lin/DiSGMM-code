@@ -1,0 +1,126 @@
+{
+    "dataset": {
+        "name": "HW",
+        "data_dir": "./data",
+        "cache_dir": "./cache",
+        "span_length": 15,
+        "batch_size": 32,
+        "evalset_i": 2,
+        "repeat": 10,
+        "nbins": 14
+    },
+    "models": [
+        {
+            "name": "PortionMasker",
+            "config": {
+                "target_prop": 0.5
+            }
+        },
+        {
+            "name": "TransformerAggregator",
+            "config": {
+                "d_model": 128,
+                "nhead": 8,
+                "hidden_size": 128,
+                "num_layers": 2,
+                "concat": false
+            }
+        },
+        {
+            "name": "STUnetPredictor",
+            "config": {
+                "input_size": 128,
+                "hidden_size": 128,
+                "node_embed_size": 128,
+                "channel_multipliers": [
+                    2
+                ],
+                "n_supports": 2,
+                "n_modules": 2
+            }
+        },
+        {
+            "name": "FFNGaussianMixtureModel",
+            "config": {
+                "input_size": 128,
+                "hidden_size": 32,
+                "n_model": 4
+            }
+        },
+        {
+            "name": "MDNLoss"
+        },
+        {
+            "name": "GMMNormalizeLoss"
+        }
+    ],
+    "ext_params": [
+        {
+            "name": "adj"
+        },
+        {
+            "name": "trans_adj"
+        },
+        {
+            "name": "partition",
+            "config": {
+                "method": "louvain"
+            }
+        }
+    ],
+    "trainer": {
+        "name": "SlidingWindowTrainer",
+        "load": false,
+        "config": {
+            "adj_indices": [
+                0,
+                1
+            ],
+            "partition_index": 2
+        },
+        "train_param": {
+            "num_epoch": 30,
+            "lr": 0.001,
+            "losses_i_weight": [
+                [
+                    4,
+                    1.0
+                ],
+                [
+                    5,
+                    1.0
+                ]
+            ]
+        },
+        "eval_param": {},
+        "dataloader": {
+            "name": "SlidingWindow",
+            "trainset_config": {
+                "prop": 1.0,
+                "window_size": 16
+            },
+            "evalset_config": {
+                "prop": 1.0,
+                "window_size": 16
+            }
+        },
+        "eval_metrics": [
+            {
+                "name": "MDN",
+                "config": {
+                    "select_step": [
+                        -1
+                    ]
+                }
+            },
+            {
+                "name": "CRPS",
+                "config": {
+                    "select_step": [
+                        -1
+                    ]
+                }
+            }
+        ]
+    }
+}

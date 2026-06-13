@@ -1,0 +1,28 @@
+{
+    "dataset": {
+        "name": "CD",
+        "data_dir": "./data",
+        "cache_dir": "./cache"
+    },
+    "metas": [
+        {
+            "domain": "samples",
+            "config": {
+                "span_length": 15
+            }
+        },
+        {
+            "domain": "partition",
+            "config": {
+                "method": "louvain"
+            }
+        },
+        {
+            "domain": "hists",
+            "config": {
+                "span_length": 15,
+                "nbins": 14
+            }
+        }
+    ]
+}
